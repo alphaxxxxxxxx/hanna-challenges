@@ -59,7 +59,7 @@ MAKE_HOOK_MATCH(Hanna_ScoreController_HandleNoteWasCut,
                 void,
                 GlobalNamespace::ScoreController* self,
                 GlobalNamespace::NoteController* noteController,
-                byref<GlobalNamespace::NoteCutInfo const> noteCutInfo) {
+                int noteCutInfo) {
     Hanna_ScoreController_HandleNoteWasCut(self, noteController, noteCutInfo);
     hanna::UpdateLiveAccuracy(static_cast<float>(self->get_modifiedScore()),
                               static_cast<float>(self->get_immediateMaxPossibleModifiedScore()));
