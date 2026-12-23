@@ -15,14 +15,17 @@
   "workspace": {
     "scripts": {
       "build": ["pwsh ./scripts/build.ps1"],
-      "clean": ["pwsh ./scripts/build.ps1 -clean"]
-    }
+      "clean": ["pwsh ./scripts/build.ps1 -clean"],
+      "qmod": ["pwsh ./scripts/build.ps1", "pwsh ./scripts/createqmod.ps1"]
+    },
+    "qmodIncludeDirs": ["./build", "./extern/libs"],
+    "qmodOutput": "./Hanna's Challenge.qmod"
   },
   "dependencies": [
-    { "id": "beatsaber-hook", "versionRange": "6.4.2" },
-    { "id": "scotland2", "versionRange": "0.1.6", "additionalData": { "includeQmod": false } },
-    { "id": "bs-cordl", "versionRange": "4008.0.0" },
-    { "id": "paper2_scotland2", "versionRange": "4.7.0" },
-    { "id": "bsml", "versionRange": "0.4.55" }
+    { "id": "beatsaber-hook", "versionRange": "^6.4.2", "additionalData": {} },
+    { "id": "scotland2", "versionRange": "^0.1.6", "additionalData": { "includeQmod": false } },
+    { "id": "bs-cordl", "versionRange": "^4008.0.0", "additionalData": {} },
+    { "id": "paper2_scotland2", "versionRange": "^4.7.0", "additionalData": {} },
+    { "id": "bsml", "versionRange": "^0.4.55", "additionalData": {} }
   ]
 }
