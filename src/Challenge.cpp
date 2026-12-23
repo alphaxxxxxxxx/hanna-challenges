@@ -55,6 +55,7 @@ void Save(Configuration& config) {
 void UpdateLiveAccuracy(float modifiedScore, float maxPossibleScore) {
     if (!std::isfinite(modifiedScore) || !std::isfinite(maxPossibleScore) || maxPossibleScore <= 0.0f)
         return;
+    if (!state.songInProgress) state.hasLastResult = false;
     state.playerAccuracy = std::clamp((modifiedScore / maxPossibleScore) * 100.0f, 0.0f, 100.0f);
     state.hasLiveAccuracy = true;
     state.songInProgress = true;
