@@ -1,0 +1,48 @@
+name: Quest build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - setup/quest-1.40.8
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build p7zip-full powershell
+
+      - name: Setup Android NDK r27
+        run: |
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          test -d "$ANDROID_HOME/ndk/27.2.12479018"
+
+      - name: Setup QPM
+        uses: Fernthedev/qpm-action@main
+        with:
+          workflow_token: ${{ secrets.GITHUB_TOKEN }}
+          restore: true
+          cache: true
+          publish: false
+
+      - name: Build and package QMOD
+        run: qpm s qmod
+
+      - name: Upload QMOD
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hanna-Challenge-Quest-1.40.8
+          path: "*.qmod"
+          if-no-files-found: error
