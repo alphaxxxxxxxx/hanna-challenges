@@ -1,5 +1,6 @@
 #include "main.hpp"
 #include "hanna/Challenge.hpp"
+#include "hanna/Hud.hpp"
 #include "HannaMenuViewController.hpp"
 #include "custom-types/shared/register.hpp"
 
@@ -63,6 +64,7 @@ MAKE_HOOK_MATCH(Hanna_ScoreController_HandleNoteWasCut,
     Hanna_ScoreController_HandleNoteWasCut(self, noteController, noteCutInfo);
     hanna::UpdateLiveAccuracy(static_cast<float>(self->get_modifiedScore()),
                               static_cast<float>(self->get_immediateMaxPossibleModifiedScore()));
+    hanna::UpdateHud();
 }
 
 MAKE_HOOK_MATCH(Hanna_ScoreController_HandleNoteWasMissed,
@@ -81,6 +83,7 @@ MAKE_HOOK_MATCH(Hanna_GameplayManager_HandleSongDidFinish,
                 GlobalNamespace::StandardLevelGameplayManager* self) {
     Hanna_GameplayManager_HandleSongDidFinish(self);
     const auto result = hanna::FinishSong(getConfig());
+    hanna::ShowHudResult(result.playerWon);
     if (result.playerWon) {
         PaperLogger.info("Hanna duel won. Player accuracy: %.2f%%.", hanna::GetState().playerAccuracy);
     } else {
