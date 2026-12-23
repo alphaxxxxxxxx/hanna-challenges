@@ -1,0 +1,28 @@
+{
+  "sharedDir": "shared",
+  "dependenciesDir": "extern",
+  "version": "0.1.0",
+  "info": {
+    "name": "Hanna's Challenge",
+    "id": "HannaChallenge",
+    "version": "0.1.0",
+    "url": "https://github.com/alphaxxxxxxxx/hanna-challenges",
+    "additionalData": {
+      "overrideSoName": "libHannaChallenge.so",
+      "cmake": true
+    }
+  },
+  "workspace": {
+    "scripts": {
+      "build": ["pwsh ./scripts/build.ps1"],
+      "clean": ["pwsh ./scripts/build.ps1 -clean"]
+    }
+  },
+  "dependencies": [
+    { "id": "beatsaber-hook", "versionRange": "6.4.2" },
+    { "id": "scotland2", "versionRange": "0.1.6", "additionalData": { "includeQmod": false } },
+    { "id": "bs-cordl", "versionRange": "4008.0.0" },
+    { "id": "paper2_scotland2", "versionRange": "4.7.0" },
+    { "id": "bsml", "versionRange": "0.4.55" }
+  ]
+}
