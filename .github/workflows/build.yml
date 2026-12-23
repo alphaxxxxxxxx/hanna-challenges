@@ -34,13 +34,22 @@ jobs:
           echo "ANDROID_NDK_HOME=$RUNNER_TEMP/android-ndk-r27-canary" >> "$GITHUB_ENV"
           test -f "$RUNNER_TEMP/android-ndk-r27-canary/build/cmake/android.toolchain.cmake"
 
-      - name: Setup QPM
-        uses: Fernthedev/qpm-action@main
-        with:
-          workflow_token: ${{ secrets.GITHUB_TOKEN }}
-          restore: true
-          cache: true
-          publish: false
+      - name: Install QPM CLI
+        shell: bash
+        run: |
+          curl -L --fail --retry 3 \
+            https://github.com/QuestPackageManager/QPM.CLI/releases/download/v1.5.12/qpm-linux-x64.zip \
+            -o "$RUNNER_TEMP/qpm.zip"
+          mkdir -p "$RUNNER_TEMP/qpm"
+          unzip -q "$RUNNER_TEMP/qpm.zip" -d "$RUNNER_TEMP/qpm"
+          QPM_BIN="$(find "$RUNNER_TEMP/qpm" -type f -name qpm -print -quit)"
+          test -n "$QPM_BIN"
+          chmod +x "$QPM_BIN"
+          echo "$(dirname "$QPM_BIN")" >> "$GITHUB_PATH"
+          "$QPM_BIN" --version
+
+      - name: Restore QPM dependencies
+        run: qpm restore
 
       - name: Build and package QMOD
         run: qpm s qmod
