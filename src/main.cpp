@@ -7,6 +7,10 @@
 #include "bsml/shared/BSML-Lite.hpp"
 #include "HMUI/ViewController.hpp"
 #include "HMUI/CurvedTextMeshPro.hpp"
+#include "GlobalNamespace/ScoreController.hpp"
+#include "GlobalNamespace/StandardLevelGameplayManager.hpp"
+#include "GlobalNamespace/NoteController.hpp"
+#include "GlobalNamespace/NoteCutInfo.hpp"
 
 #include <string>
 
@@ -20,23 +24,22 @@ Configuration& getConfig() {
 
 static std::string BuildStatusText() {
     const auto& state = hanna::GetState();
-    std::string result = "HANNA'S CHALLENGE\\n";
-    result += "Hanna accuracy: 65%\\n";
-    result += "Victories: " + std::to_string(state.wins) + "\\n";
-    result += "Permanent constraints: " + std::to_string(state.constraints.size()) + "/4\\n\\n";
-
+    std::string result = "HANNA'S CHALLENGE\n";
+    result += "Hanna accuracy: 65%\n";
+    result += "Victories: " + std::to_string(state.wins) + "\n";
+    result += "Permanent constraints: " + std::to_string(state.constraints.size()) + "/4\n\n";
     if (state.constraints.empty()) {
-        result += "No constraint unlocked yet.\\nBeat Hanna to unlock the first one.";
+        result += "No constraint unlocked yet.\nBeat Hanna to unlock the first one.";
     } else {
-        result += "Unlocked constraints:\\n";
+        result += "Unlocked constraints:\n";
         for (const auto constraint : state.constraints) {
             result += "- ";
             result += hanna::ConstraintName(constraint);
-            result += "\\n";
+            result += "\n";
         }
     }
-
-    result += "\\nNote: gameplay effects and automatic score detection are not connected yet.";
+    result += "\nLive accuracy tracking: ";
+    result += state.hasLiveAccuracy ? std::to_string(static_cast<int>(state.playerAccuracy)) + "%" : "waiting for a song";
     return result;
 }
 
@@ -51,6 +54,40 @@ static void OnSettingsActivated(HMUI::ViewController* viewController,
     if (statusText) statusText->set_text(BuildStatusText());
 }
 
+MAKE_HOOK_MATCH(Hanna_ScoreController_HandleNoteWasCut,
+                &GlobalNamespace::ScoreController::HandleNoteWasCut,
+                void,
+                GlobalNamespace::ScoreController* self,
+                GlobalNamespace::NoteController* noteController,
+                byref<GlobalNamespace::NoteCutInfo const> noteCutInfo) {
+    Hanna_ScoreController_HandleNoteWasCut(self, noteController, noteCutInfo);
+    hanna::UpdateLiveAccuracy(static_cast<float>(self->get_modifiedScore()),
+                              static_cast<float>(self->get_immediateMaxPossibleModifiedScore()));
+}
+
+MAKE_HOOK_MATCH(Hanna_ScoreController_HandleNoteWasMissed,
+                &GlobalNamespace::ScoreController::HandleNoteWasMissed,
+                void,
+                GlobalNamespace::ScoreController* self,
+                GlobalNamespace::NoteController* noteController) {
+    Hanna_ScoreController_HandleNoteWasMissed(self, noteController);
+    hanna::UpdateLiveAccuracy(static_cast<float>(self->get_modifiedScore()),
+                              static_cast<float>(self->get_immediateMaxPossibleModifiedScore()));
+}
+
+MAKE_HOOK_MATCH(Hanna_GameplayManager_HandleSongDidFinish,
+                &GlobalNamespace::StandardLevelGameplayManager::HandleSongDidFinish,
+                void,
+                GlobalNamespace::StandardLevelGameplayManager* self) {
+    Hanna_GameplayManager_HandleSongDidFinish(self);
+    const auto result = hanna::FinishSong(getConfig());
+    if (result.playerWon) {
+        PaperLogger.info("Hanna duel won. Player accuracy: %.2f%%.", hanna::GetState().playerAccuracy);
+    } else {
+        PaperLogger.info("Hanna duel finished without a win. Player accuracy: %.2f%%.", hanna::GetState().playerAccuracy);
+    }
+}
+
 MOD_EXTERN_FUNC void setup(CModInfo* info) noexcept {
     *info = modInfo.to_c();
     hanna::Load(getConfig());
@@ -62,6 +99,9 @@ MOD_EXTERN_FUNC void late_load() noexcept {
     il2cpp_functions::Init();
     BSML::Init();
     custom_types::Register::AutoRegister();
+    INSTALL_HOOK(PaperLogger, Hanna_ScoreController_HandleNoteWasCut);
+    INSTALL_HOOK(PaperLogger, Hanna_ScoreController_HandleNoteWasMissed);
+    INSTALL_HOOK(PaperLogger, Hanna_GameplayManager_HandleSongDidFinish);
     BSML::Register::RegisterMainMenu<HannaChallenge::HannaMenuViewController*>("Hanna's Challenge", "Hanna's Challenge", "Challenge Hanna");
     BSML::Register::RegisterSettingsMenu("Hanna's Challenge", OnSettingsActivated, false);
     const auto& state = hanna::GetState();
