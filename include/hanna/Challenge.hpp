@@ -18,6 +18,8 @@ struct State {
     float playerAccuracy = 0.0f;
     bool songInProgress = false;
     bool hasLiveAccuracy = false;
+    bool hasLastResult = false;
+    bool lastResultWon = false;
     std::uint32_t wins = 0;
     std::vector<Constraint> constraints;
 };
