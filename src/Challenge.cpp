@@ -1,7 +1,6 @@
 #include "hanna/Challenge.hpp"
 #include <algorithm>
 #include <cmath>
-#include <rapidjson/document.h>
 
 namespace hanna {
 namespace {
