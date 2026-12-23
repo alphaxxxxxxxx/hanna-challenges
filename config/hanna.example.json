@@ -1,0 +1,9 @@
+{
+  "mod_name": "Hanna's Challenge",
+  "version": "0.1.0",
+  "target_game": "Beat Saber",
+  "target_game_version": "1.40.8",
+  "hanna_accuracy_percent": 65.0,
+  "progression": "permanent",
+  "constraints": []
+}
