@@ -1,5 +1,7 @@
 #include "main.hpp"
 #include "hanna/Challenge.hpp"
+#include "HannaMenuViewController.hpp"
+#include "custom-types/shared/register.hpp"
 
 #include "bsml/shared/BSML.hpp"
 #include "bsml/shared/BSML-Lite.hpp"
@@ -59,6 +61,8 @@ MOD_EXTERN_FUNC void setup(CModInfo* info) noexcept {
 MOD_EXTERN_FUNC void late_load() noexcept {
     il2cpp_functions::Init();
     BSML::Init();
+    custom_types::Register::AutoRegister();
+    BSML::Register::RegisterMainMenu<HannaChallenge::HannaMenuViewController*>("Hanna's Challenge", "Hanna's Challenge", "Challenge Hanna");
     BSML::Register::RegisterSettingsMenu("Hanna's Challenge", OnSettingsActivated, false);
     const auto& state = hanna::GetState();
     PaperLogger.info("Hanna loaded: %u wins, %u permanent constraints.",
