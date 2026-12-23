@@ -19,7 +19,16 @@ std::string BuildHannaMenuText() {
             result += "\n";
         }
     }
-    result += "\nLive accuracy tracking is not connected yet.";
+    result += "\n";
+    if (state.hasLastResult) {
+        result += state.lastResultWon ? "Hanna: >:(  You won!\n" : "Hanna: :3  Hanna won this round.\n";
+        result += "Your final accuracy: " + std::to_string(static_cast<int>(state.playerAccuracy)) + "%\n";
+    } else if (state.hasLiveAccuracy) {
+        result += "Live accuracy: " + std::to_string(static_cast<int>(state.playerAccuracy)) + "%\n";
+        result += "Hanna: >w< (65%)";
+    } else {
+        result += "Hanna: >w< (65%)\nNo completed duel yet.";
+    }
     return result;
 }
 }
