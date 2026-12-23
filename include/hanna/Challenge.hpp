@@ -15,6 +15,9 @@ enum class Constraint : std::uint8_t {
 
 struct State {
     float hannaAccuracy = 65.0f;
+    float playerAccuracy = 0.0f;
+    bool songInProgress = false;
+    bool hasLiveAccuracy = false;
     std::uint32_t wins = 0;
     std::vector<Constraint> constraints;
 };
@@ -28,6 +31,8 @@ struct Result {
 State& GetState();
 void Load(Configuration& config);
 void Save(Configuration& config);
+void UpdateLiveAccuracy(float modifiedScore, float maxPossibleScore);
+Result FinishSong(Configuration& config);
 Result SubmitPlayerAccuracy(float accuracy, Configuration& config);
 const char* ConstraintName(Constraint constraint);
 
