@@ -1,16 +1,20 @@
-#include <cstdint>
+#include "main.hpp"
 
-// Hanna's Challenge — v0.1
-//
-// This is deliberately not wired to Beat Saber hooks yet.
-// The exact mod entry-point API must come from the Quest modding template
-// selected for Beat Saber 1.40.8. Avoid guessing ABI / hook signatures.
+static modloader::ModInfo modInfo{MOD_ID, VERSION, 0};
 
-namespace hanna {
-    constexpr std::uint32_t kVersionMajor = 0;
-    constexpr std::uint32_t kVersionMinor = 1;
+Configuration& getConfig() {
+    static Configuration config(modInfo);
+    return config;
+}
 
-    // First milestone: prove that the correct Quest loader can load the mod.
-    // Later milestones will add the in-game menu, score simulation,
-    // constraint progression, and persistent storage.
+MOD_EXTERN_FUNC void setup(CModInfo* info) noexcept {
+    *info = modInfo.to_c();
+    getConfig().Load();
+    Paper::Logger::RegisterFileContextId(PaperLogger.tag);
+    PaperLogger.info("Hanna's Challenge setup complete.");
+}
+
+MOD_EXTERN_FUNC void late_load() noexcept {
+    il2cpp_functions::Init();
+    PaperLogger.info("Hanna's Challenge loaded; gameplay hooks not implemented yet.");
 }

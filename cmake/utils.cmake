@@ -1,0 +1,6 @@
+include_guard()
+macro(RECURSE_FILES return_list filter)
+  file(GLOB_RECURSE file_list ${filter})
+  list(REMOVE_DUPLICATES file_list)
+  set(${return_list} ${file_list})
+endmacro()
