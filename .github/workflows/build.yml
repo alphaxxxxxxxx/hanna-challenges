@@ -22,7 +22,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build p7zip-full powershell
+          sudo apt-get install -y ninja-build unzip powershell
 
       - name: Install Android NDK r27 canary
         shell: bash
@@ -30,7 +30,7 @@ jobs:
           curl -L --fail --retry 3 \
             https://github.com/QuestPackageManager/ndk-canary-archive/releases/download/27.0.1/android-ndk-10883340-linux-x86_64.zip \
             -o "$RUNNER_TEMP/ndk.zip"
-          7z x "$RUNNER_TEMP/ndk.zip" "-o$RUNNER_TEMP"
+          unzip -q "$RUNNER_TEMP/ndk.zip" -d "$RUNNER_TEMP"
           echo "ANDROID_NDK_HOME=$RUNNER_TEMP/android-ndk-r27-canary" >> "$GITHUB_ENV"
           test -f "$RUNNER_TEMP/android-ndk-r27-canary/build/cmake/android.toolchain.cmake"
 
