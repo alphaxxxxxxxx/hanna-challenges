@@ -1,11 +1,52 @@
 #include "main.hpp"
 #include "hanna/Challenge.hpp"
 
+#include "bsml/shared/BSML.hpp"
+#include "bsml/shared/BSML-Lite.hpp"
+#include "HMUI/ViewController.hpp"
+#include "HMUI/CurvedTextMeshPro.hpp"
+
+#include <string>
+
 static modloader::ModInfo modInfo{MOD_ID, VERSION, 0};
+static HMUI::CurvedTextMeshPro* statusText = nullptr;
 
 Configuration& getConfig() {
     static Configuration config(modInfo);
     return config;
+}
+
+static std::string BuildStatusText() {
+    const auto& state = hanna::GetState();
+    std::string result = "HANNA'S CHALLENGE\\n";
+    result += "Hanna accuracy: 65%\\n";
+    result += "Victories: " + std::to_string(state.wins) + "\\n";
+    result += "Permanent constraints: " + std::to_string(state.constraints.size()) + "/4\\n\\n";
+
+    if (state.constraints.empty()) {
+        result += "No constraint unlocked yet.\\nBeat Hanna to unlock the first one.";
+    } else {
+        result += "Unlocked constraints:\\n";
+        for (const auto constraint : state.constraints) {
+            result += "- ";
+            result += hanna::ConstraintName(constraint);
+            result += "\\n";
+        }
+    }
+
+    result += "\\nNote: gameplay effects and automatic score detection are not connected yet.";
+    return result;
+}
+
+static void OnSettingsActivated(HMUI::ViewController* viewController,
+                                bool firstActivation, bool, bool) {
+    if (firstActivation) {
+        auto container = BSML::Lite::CreateScrollableSettingsContainer(viewController)->get_transform();
+        statusText = BSML::Lite::CreateText(container, BuildStatusText(), TMPro::FontStyles::Normal,
+                                            3.2f, {0, 0}, {0, 0});
+        statusText->set_enableWordWrapping(true);
+    }
+    if (statusText) statusText->set_text(BuildStatusText());
 }
 
 MOD_EXTERN_FUNC void setup(CModInfo* info) noexcept {
@@ -17,6 +58,8 @@ MOD_EXTERN_FUNC void setup(CModInfo* info) noexcept {
 
 MOD_EXTERN_FUNC void late_load() noexcept {
     il2cpp_functions::Init();
+    BSML::Init();
+    BSML::Register::RegisterSettingsMenu("Hanna's Challenge", OnSettingsActivated, false);
     const auto& state = hanna::GetState();
     PaperLogger.info("Hanna loaded: %u wins, %u permanent constraints.",
                      state.wins, static_cast<unsigned>(state.constraints.size()));
