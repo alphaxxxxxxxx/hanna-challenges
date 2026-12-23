@@ -66,6 +66,8 @@ Result SubmitPlayerAccuracy(float accuracy, Configuration& config) {
     const float boundedAccuracy = std::clamp(accuracy, 0.0f, 100.0f);
     state.playerAccuracy = boundedAccuracy;
     result.playerWon = boundedAccuracy > state.hannaAccuracy;
+    state.hasLastResult = true;
+    state.lastResultWon = result.playerWon;
 
     if (result.playerWon) {
         ++state.wins;
