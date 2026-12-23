@@ -24,10 +24,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build p7zip-full powershell
 
-      - name: Setup Android NDK r27
+      - name: Install Android NDK r27 canary
+        shell: bash
         run: |
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
-          test -d "$ANDROID_HOME/ndk/27.2.12479018"
+          curl -L --fail --retry 3 \
+            https://github.com/QuestPackageManager/ndk-canary-archive/releases/download/27.0.1/android-ndk-10883340-linux-x86_64.zip \
+            -o "$RUNNER_TEMP/ndk.zip"
+          7z x "$RUNNER_TEMP/ndk.zip" "-o$RUNNER_TEMP"
+          echo "ANDROID_NDK_HOME=$RUNNER_TEMP/android-ndk-r27-canary" >> "$GITHUB_ENV"
+          test -f "$RUNNER_TEMP/android-ndk-r27-canary/build/cmake/android.toolchain.cmake"
 
       - name: Setup QPM
         uses: Fernthedev/qpm-action@main
