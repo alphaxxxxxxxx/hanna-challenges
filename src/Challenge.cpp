@@ -14,11 +14,7 @@ bool HasConstraint(Constraint value) {
 void ReadState(const ConfigDocument& doc) {
     state = State{};
     if (!doc.IsObject()) return;
-
-    if (doc.HasMember("wins") && doc["wins"].IsUint()) {
-        state.wins = doc["wins"].GetUint();
-    }
-
+    if (doc.HasMember("wins") && doc["wins"].IsUint()) state.wins = doc["wins"].GetUint();
     if (doc.HasMember("constraints") && doc["constraints"].IsArray()) {
         const auto& array = doc["constraints"];
         for (auto it = array.Begin(); it != array.End(); ++it) {
@@ -37,9 +33,8 @@ void WriteState(ConfigDocument& doc) {
     doc.SetObject();
     doc.AddMember("wins", state.wins, allocator);
     rapidjson::Value array(rapidjson::kArrayType);
-    for (const auto constraint : state.constraints) {
+    for (const auto constraint : state.constraints)
         array.PushBack(static_cast<std::uint32_t>(constraint), allocator);
-    }
     doc.AddMember("constraints", array, allocator);
 }
 }
@@ -57,11 +52,19 @@ void Save(Configuration& config) {
     config.Write();
 }
 
+void UpdateLiveAccuracy(float modifiedScore, float maxPossibleScore) {
+    if (!std::isfinite(modifiedScore) || !std::isfinite(maxPossibleScore) || maxPossibleScore <= 0.0f)
+        return;
+    state.playerAccuracy = std::clamp((modifiedScore / maxPossibleScore) * 100.0f, 0.0f, 100.0f);
+    state.hasLiveAccuracy = true;
+    state.songInProgress = true;
+}
+
 Result SubmitPlayerAccuracy(float accuracy, Configuration& config) {
     Result result{};
     if (!std::isfinite(accuracy)) return result;
-
-    const float boundedAccuracy = std::max(0.0f, std::min(100.0f, accuracy));
+    const float boundedAccuracy = std::clamp(accuracy, 0.0f, 100.0f);
+    state.playerAccuracy = boundedAccuracy;
     result.playerWon = boundedAccuracy > state.hannaAccuracy;
 
     if (result.playerWon) {
@@ -78,6 +81,14 @@ Result SubmitPlayerAccuracy(float accuracy, Configuration& config) {
         Save(config);
     }
     return result;
+}
+
+Result FinishSong(Configuration& config) {
+    if (!state.songInProgress || !state.hasLiveAccuracy) return {};
+    const float finalAccuracy = state.playerAccuracy;
+    state.songInProgress = false;
+    state.hasLiveAccuracy = false;
+    return SubmitPlayerAccuracy(finalAccuracy, config);
 }
 
 const char* ConstraintName(Constraint constraint) {
