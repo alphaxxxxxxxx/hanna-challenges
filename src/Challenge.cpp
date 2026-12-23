@@ -1,0 +1,94 @@
+#include "hanna/Challenge.hpp"
+#include <algorithm>
+#include <cmath>
+#include <rapidjson/document.h>
+
+namespace hanna {
+namespace {
+State state;
+constexpr std::uint32_t kMaxConstraints = 4;
+
+bool HasConstraint(Constraint value) {
+    return std::find(state.constraints.begin(), state.constraints.end(), value) != state.constraints.end();
+}
+
+void ReadState(const ConfigDocument& doc) {
+    state = State{};
+    if (!doc.IsObject()) return;
+
+    if (doc.HasMember("wins") && doc["wins"].IsUint()) {
+        state.wins = doc["wins"].GetUint();
+    }
+
+    if (doc.HasMember("constraints") && doc["constraints"].IsArray()) {
+        const auto& array = doc["constraints"];
+        for (auto it = array.Begin(); it != array.End(); ++it) {
+            if (!it->IsUint()) continue;
+            const auto raw = it->GetUint();
+            if (raw < kMaxConstraints) {
+                const auto constraint = static_cast<Constraint>(raw);
+                if (!HasConstraint(constraint)) state.constraints.push_back(constraint);
+            }
+        }
+    }
+}
+
+void WriteState(ConfigDocument& doc) {
+    auto& allocator = doc.GetAllocator();
+    doc.SetObject();
+    doc.AddMember("wins", state.wins, allocator);
+    rapidjson::Value array(rapidjson::kArrayType);
+    for (const auto constraint : state.constraints) {
+        array.PushBack(static_cast<std::uint32_t>(constraint), allocator);
+    }
+    doc.AddMember("constraints", array, allocator);
+}
+}
+
+State& GetState() { return state; }
+
+void Load(Configuration& config) {
+    config.Load();
+    ReadState(config.config);
+    state.hannaAccuracy = 65.0f;
+}
+
+void Save(Configuration& config) {
+    WriteState(config.config);
+    config.Write();
+}
+
+Result SubmitPlayerAccuracy(float accuracy, Configuration& config) {
+    Result result{};
+    if (!std::isfinite(accuracy)) return result;
+
+    const float boundedAccuracy = std::max(0.0f, std::min(100.0f, accuracy));
+    result.playerWon = boundedAccuracy > state.hannaAccuracy;
+
+    if (result.playerWon) {
+        ++state.wins;
+        for (std::uint32_t i = 0; i < kMaxConstraints; ++i) {
+            const auto candidate = static_cast<Constraint>(i);
+            if (!HasConstraint(candidate)) {
+                state.constraints.push_back(candidate);
+                result.constraintAdded = true;
+                result.addedConstraint = candidate;
+                break;
+            }
+        }
+        Save(config);
+    }
+    return result;
+}
+
+const char* ConstraintName(Constraint constraint) {
+    switch (constraint) {
+        case Constraint::FasterSong: return "Vitesse augmentee";
+        case Constraint::InvertedSabers: return "Couleurs de sabres inversees";
+        case Constraint::HiddenNotes: return "Notes cachees";
+        case Constraint::NoFailDisabled: return "No Fail indisponible";
+        default: return "Contrainte inconnue";
+    }
+}
+
+}
