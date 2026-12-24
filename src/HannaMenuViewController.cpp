@@ -40,7 +40,7 @@ void HannaChallenge::HannaMenuViewController::DidActivate(bool firstActivation) 
     BSML::Lite::CreateToggle(container, "Challenge Hanna", hanna::GetState().duelEnabled,
         [](bool enabled) {
             hanna::SetDuelEnabled(enabled, getConfig());
-            hanna::SetHudEnabled(enabled);
+            if (!enabled) hanna::SetHudEnabled(false);
         });
     auto duel = BSML::Lite::CreateText(container,
         "HANNA'S CHALLENGE\n\nYOU                         HANNA\nPLAYER                    >w<\n\nYOUR TARGET: 65%      HANNA: 65%",
