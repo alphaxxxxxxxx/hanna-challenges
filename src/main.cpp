@@ -62,7 +62,7 @@ static std::string BuildQounterText() {
     return result;
 }
 
-static void CreateHannaQounterSourceUI(UnityEngine::GameObject* parent, UnparsedJSON) {
+static void CreateHannaQounterSourceUI(UnityEngine::GameObject* parent, UnparsedJSON unparsed) {
     // Qounters++ requires a real settings UI callback for every custom source.
     // This source has no user-configurable options, so show an explanatory label.
     BSML::Lite::CreateText(parent, "Live Hanna duel: player accuracy, Hanna's fixed 65%, and the final reaction.");
