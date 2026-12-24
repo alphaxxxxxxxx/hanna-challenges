@@ -74,6 +74,7 @@ MAKE_HOOK_MATCH(Hanna_ScoreController_HandleNoteWasMissed,
                 GlobalNamespace::ScoreController* self,
                 GlobalNamespace::NoteController* noteController) {
     Hanna_ScoreController_HandleNoteWasMissed(self, noteController);
+    if (!hanna::GetState().duelEnabled) return;
     hanna::UpdateLiveAccuracy(static_cast<float>(self->get_modifiedScore()),
                               static_cast<float>(self->get_immediateMaxPossibleModifiedScore()));
     hanna::UpdateHud();
