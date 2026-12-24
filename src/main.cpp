@@ -71,7 +71,7 @@ static void RegisterQountersIntegration() {
     Qounters::Sources::RegisterText(
         HannaQounterSource,
         [](UnparsedJSON) { return BuildQounterText(); },
-        Qounters::Sources::MissingSourceUI
+        [](UnityEngine::GameObject*, UnparsedJSON) {}
     );
     Qounters::Events::RegisterToEvent(
         Qounters::Types::Sources::Text,
