@@ -83,8 +83,18 @@ void EnsureHud() {
 }
 }
 
+void SetHudEnabled(bool enabled) {
+    if (enabled) {
+        EnsureHud();
+        if (hudScreen.isAlive()) hudScreen->get_gameObject()->SetActive(true);
+    } else if (hudScreen.isAlive()) {
+        hudScreen->get_gameObject()->SetActive(false);
+    }
+}
+
 void UpdateHud() {
     EnsureHud();
+    if (hudScreen.isAlive()) hudScreen->get_gameObject()->SetActive(true);
     if (playerText.isAlive()) playerText->set_text(BuildPlayerText());
     if (hannaText.isAlive()) hannaText->set_text(BuildHannaText());
 }
