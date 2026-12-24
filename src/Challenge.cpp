@@ -15,6 +15,7 @@ void ReadState(const ConfigDocument& doc) {
     state = State{};
     if (!doc.IsObject()) return;
     if (doc.HasMember("wins") && doc["wins"].IsUint()) state.wins = doc["wins"].GetUint();
+    if (doc.HasMember("duelEnabled") && doc["duelEnabled"].IsBool()) state.duelEnabled = doc["duelEnabled"].GetBool();
     if (doc.HasMember("constraints") && doc["constraints"].IsArray()) {
         const auto& array = doc["constraints"];
         for (auto it = array.Begin(); it != array.End(); ++it) {
@@ -32,6 +33,7 @@ void WriteState(ConfigDocument& doc) {
     auto& allocator = doc.GetAllocator();
     doc.SetObject();
     doc.AddMember("wins", state.wins, allocator);
+    doc.AddMember("duelEnabled", state.duelEnabled, allocator);
     rapidjson::Value array(rapidjson::kArrayType);
     for (const auto constraint : state.constraints)
         array.PushBack(static_cast<std::uint32_t>(constraint), allocator);
@@ -50,6 +52,15 @@ void Load(Configuration& config) {
 void Save(Configuration& config) {
     WriteState(config.config);
     config.Write();
+}
+
+void SetDuelEnabled(bool enabled, Configuration& config) {
+    state.duelEnabled = enabled;
+    if (!enabled) {
+        state.songInProgress = false;
+        state.hasLiveAccuracy = false;
+    }
+    Save(config);
 }
 
 void UpdateLiveAccuracy(float modifiedScore, float maxPossibleScore) {
