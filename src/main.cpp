@@ -60,7 +60,7 @@ MAKE_HOOK_MATCH(Hanna_ScoreController_HandleNoteWasCut,
                 void,
                 GlobalNamespace::ScoreController* self,
                 GlobalNamespace::NoteController* noteController,
-                int noteCutInfo) {
+                ByRef<GlobalNamespace::NoteCutInfo> noteCutInfo) {
     Hanna_ScoreController_HandleNoteWasCut(self, noteController, noteCutInfo);
     hanna::UpdateLiveAccuracy(static_cast<float>(self->get_modifiedScore()),
                               static_cast<float>(self->get_immediateMaxPossibleModifiedScore()));
@@ -75,6 +75,7 @@ MAKE_HOOK_MATCH(Hanna_ScoreController_HandleNoteWasMissed,
     Hanna_ScoreController_HandleNoteWasMissed(self, noteController);
     hanna::UpdateLiveAccuracy(static_cast<float>(self->get_modifiedScore()),
                               static_cast<float>(self->get_immediateMaxPossibleModifiedScore()));
+    hanna::UpdateHud();
 }
 
 MAKE_HOOK_MATCH(Hanna_GameplayManager_HandleSongDidFinish,
