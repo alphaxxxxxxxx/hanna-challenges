@@ -68,16 +68,21 @@ static void CreateHannaQounterSourceUI(UnityEngine::GameObject* parent, Unparsed
     BSML::Lite::CreateText(parent, "Live Hanna duel: player accuracy, Hanna's fixed 65%, and the final reaction.");
 }
 
+static bool qountersIntegrationRegistered = false;
+
 static void RegisterQountersIntegration() {
+    if (qountersIntegrationRegistered) return;
+
     const bool qountersInstalled = Qounters::API::IsInstalled();
-    PaperLogger.info("Qounters++ detection: installed=%s, enabled=%s.",
-                     qountersInstalled ? "true" : "false",
-                     Qounters::API::IsEnabled() ? "true" : "false");
-    PaperLogger.info("Qounters++ text sources before Hanna registration: %u.",
-                     static_cast<unsigned>(Qounters::Sources::texts.size()));
+    const bool qountersEnabled = qountersInstalled && Qounters::API::IsEnabled();
+    PaperLogger.info(std::string("Qounters++ check: installed=") +
+                     (qountersInstalled ? "true" : "false") +
+                     ", enabled=" + (qountersEnabled ? "true" : "false"));
+    PaperLogger.info(std::string("Qounters++ text sources before Hanna registration: ") +
+                     std::to_string(Qounters::Sources::texts.size()));
 
     if (!qountersInstalled) {
-        PaperLogger.info("Qounters++ not detected during Hanna late_load; using the fallback duel HUD.");
+        PaperLogger.info("Qounters++ not ready yet; will retry when Hanna's settings are opened.");
         return;
     }
 
@@ -86,8 +91,6 @@ static void RegisterQountersIntegration() {
         Qounters::Types::SourceFn<std::string>([](UnparsedJSON) { return BuildQounterText(); }),
         Qounters::Types::SourceUIFn(CreateHannaQounterSourceUI)
     );
-    PaperLogger.info("Qounters++ text sources after Hanna registration: %u.",
-                     static_cast<unsigned>(Qounters::Sources::texts.size()));
     Qounters::Events::RegisterToEvent(
         Qounters::Types::Sources::Text,
         HannaQounterSource,
@@ -98,11 +101,18 @@ static void RegisterQountersIntegration() {
         HannaQounterSource,
         MetaCore::Events::MapEnded
     );
-    PaperLogger.info("Qounters++ integration registered. Add the '%s' text source in Qounters++.", HannaQounterSource);
+
+    qountersIntegrationRegistered = true;
+    PaperLogger.info(std::string("Qounters++ integration registered. Text source count: ") +
+                     std::to_string(Qounters::Sources::texts.size()) +
+                     ". Add '" + HannaQounterSource + "' in Qounters++.");
 }
 
 static void OnSettingsActivated(HMUI::ViewController* viewController,
                                 bool firstActivation, bool, bool) {
+    // Qounters++ may finish initializing after early mods receive late_load.
+    // Opening the settings menu is a safe later point to retry registration.
+    RegisterQountersIntegration();
     if (firstActivation) {
         auto container = BSML::Lite::CreateScrollableSettingsContainer(viewController)->get_transform();
         statusText = BSML::Lite::CreateText(container, BuildStatusText());
