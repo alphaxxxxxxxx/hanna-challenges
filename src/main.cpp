@@ -48,8 +48,7 @@ static void OnSettingsActivated(HMUI::ViewController* viewController,
                                 bool firstActivation, bool, bool) {
     if (firstActivation) {
         auto container = BSML::Lite::CreateScrollableSettingsContainer(viewController)->get_transform();
-        statusText = BSML::Lite::CreateText(container, BuildStatusText(), TMPro::FontStyles::Normal,
-                                            3.2f, {0, 0}, {0, 0});
+        statusText = BSML::Lite::CreateText(container, BuildStatusText());
         statusText->set_enableWordWrapping(true);
     }
     if (statusText) statusText->set_text(BuildStatusText());
