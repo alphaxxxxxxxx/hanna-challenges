@@ -12,11 +12,16 @@
 #include "GlobalNamespace/StandardLevelGameplayManager.hpp"
 #include "GlobalNamespace/NoteController.hpp"
 #include "GlobalNamespace/NoteCutInfo.hpp"
+#include "qppopt/shared/api.hpp"
+#include "qppopt/shared/sources.hpp"
+#include "qppopt/shared/events.hpp"
+#include "metacore/shared/events.hpp"
 
 #include <string>
 
 static modloader::ModInfo modInfo{MOD_ID, VERSION, 0};
 static HMUI::CurvedTextMeshPro* statusText = nullptr;
+static constexpr const char* HannaQounterSource = "Hanna's Challenge Duel";
 
 Configuration& getConfig() {
     static Configuration config(modInfo);
@@ -42,6 +47,43 @@ static std::string BuildStatusText() {
     result += "\nLive accuracy tracking: ";
     result += state.hasLiveAccuracy ? std::to_string(static_cast<int>(state.playerAccuracy)) + "%" : "waiting for a song";
     return result;
+}
+
+static std::string BuildQounterText() {
+    const auto& state = hanna::GetState();
+    std::string result = "YOU\n";
+    result += state.hasLiveAccuracy ? std::to_string(static_cast<int>(state.playerAccuracy)) + "%" : "--";
+    result += "\nPLAYER\n\nHANNA\n65%\n";
+    if (state.hasLastResult) {
+        result += state.lastResultWon ? ">:( " : ":3";
+    } else {
+        result += ">w<";
+    }
+    return result;
+}
+
+static void RegisterQountersIntegration() {
+    if (!Qounters::API::IsInstalled()) {
+        PaperLogger.info("Qounters++ not found; using the fallback duel HUD.");
+        return;
+    }
+
+    Qounters::Sources::RegisterText(
+        HannaQounterSource,
+        [](UnparsedJSON) { return BuildQounterText(); },
+        Qounters::Sources::MissingSourceUI
+    );
+    Qounters::Events::RegisterToEvent(
+        Qounters::Types::Sources::Text,
+        HannaQounterSource,
+        MetaCore::Events::ScoreChanged
+    );
+    Qounters::Events::RegisterToEvent(
+        Qounters::Types::Sources::Text,
+        HannaQounterSource,
+        MetaCore::Events::MapEnded
+    );
+    PaperLogger.info("Qounters++ integration registered. Add the '%s' text source in Qounters++.", HannaQounterSource);
 }
 
 static void OnSettingsActivated(HMUI::ViewController* viewController,
@@ -105,6 +147,7 @@ MOD_EXTERN_FUNC void late_load() noexcept {
     il2cpp_functions::Init();
     BSML::Init();
     custom_types::Register::AutoRegister();
+    RegisterQountersIntegration();
     INSTALL_HOOK(PaperLogger, Hanna_ScoreController_HandleNoteWasCut);
     INSTALL_HOOK(PaperLogger, Hanna_ScoreController_HandleNoteWasMissed);
     INSTALL_HOOK(PaperLogger, Hanna_GameplayManager_HandleSongDidFinish);
