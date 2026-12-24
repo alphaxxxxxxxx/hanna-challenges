@@ -16,6 +16,7 @@ enum class Constraint : std::uint8_t {
 struct State {
     float hannaAccuracy = 65.0f;
     float playerAccuracy = 0.0f;
+    bool duelEnabled = false;
     bool songInProgress = false;
     bool hasLiveAccuracy = false;
     bool hasLastResult = false;
@@ -33,6 +34,7 @@ struct Result {
 State& GetState();
 void Load(Configuration& config);
 void Save(Configuration& config);
+void SetDuelEnabled(bool enabled, Configuration& config);
 void UpdateLiveAccuracy(float modifiedScore, float maxPossibleScore);
 Result FinishSong(Configuration& config);
 Result SubmitPlayerAccuracy(float accuracy, Configuration& config);
