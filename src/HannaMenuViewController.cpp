@@ -1,5 +1,7 @@
 #include "HannaMenuViewController.hpp"
 #include "hanna/Challenge.hpp"
+#include "hanna/Hud.hpp"
+#include "main.hpp"
 #include "bsml/shared/BSML-Lite.hpp"
 #include "HMUI/CurvedTextMeshPro.hpp"
 #include "UnityEngine/Transform.hpp"
@@ -35,6 +37,11 @@ std::string BuildHannaMenuText() {
 void HannaChallenge::HannaMenuViewController::DidActivate(bool firstActivation) {
     if (!firstActivation) return;
     auto container = BSML::Lite::CreateScrollableSettingsContainer(this)->get_transform();
+    BSML::Lite::CreateToggle(container, "Challenge Hanna", hanna::GetState().duelEnabled,
+        [](bool enabled) {
+            hanna::SetDuelEnabled(enabled, getConfig());
+            hanna::SetHudEnabled(enabled);
+        });
     auto duel = BSML::Lite::CreateText(container,
         "HANNA'S CHALLENGE\n\nYOU                         HANNA\nPLAYER                    >w<\n\nYOUR TARGET: 65%      HANNA: 65%",
         TMPro::FontStyles::Bold, 4.0f, {0, 0}, {0, 0});
