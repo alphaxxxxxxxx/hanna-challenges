@@ -62,6 +62,12 @@ static std::string BuildQounterText() {
     return result;
 }
 
+static void CreateHannaQounterSourceUI(UnityEngine::GameObject* parent, UnparsedJSON) {
+    // Qounters++ requires a real settings UI callback for every custom source.
+    // This source has no user-configurable options, so show an explanatory label.
+    BSML::Lite::CreateText(parent, "Live Hanna duel: player accuracy, Hanna's fixed 65%, and the final reaction.");
+}
+
 static void RegisterQountersIntegration() {
     if (!Qounters::API::IsInstalled()) {
         PaperLogger.info("Qounters++ not found; using the fallback duel HUD.");
@@ -71,7 +77,7 @@ static void RegisterQountersIntegration() {
     Qounters::Sources::RegisterText(
         HannaQounterSource,
         [](UnparsedJSON) { return BuildQounterText(); },
-        [](UnityEngine::GameObject*, UnparsedJSON) {}
+        CreateHannaQounterSourceUI
     );
     Qounters::Events::RegisterToEvent(
         Qounters::Types::Sources::Text,
