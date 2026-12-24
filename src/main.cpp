@@ -69,16 +69,25 @@ static void CreateHannaQounterSourceUI(UnityEngine::GameObject* parent, Unparsed
 }
 
 static void RegisterQountersIntegration() {
-    if (!Qounters::API::IsInstalled()) {
-        PaperLogger.info("Qounters++ not found; using the fallback duel HUD.");
+    const bool qountersInstalled = Qounters::API::IsInstalled();
+    PaperLogger.info("Qounters++ detection: installed=%s, enabled=%s.",
+                     qountersInstalled ? "true" : "false",
+                     Qounters::API::IsEnabled() ? "true" : "false");
+    PaperLogger.info("Qounters++ text sources before Hanna registration: %u.",
+                     static_cast<unsigned>(Qounters::Sources::texts.size()));
+
+    if (!qountersInstalled) {
+        PaperLogger.info("Qounters++ not detected during Hanna late_load; using the fallback duel HUD.");
         return;
     }
 
     Qounters::Sources::RegisterText(
         HannaQounterSource,
-        [](UnparsedJSON) { return BuildQounterText(); },
-        CreateHannaQounterSourceUI
+        Qounters::Types::SourceFn<std::string>([](UnparsedJSON) { return BuildQounterText(); }),
+        Qounters::Types::SourceUIFn(CreateHannaQounterSourceUI)
     );
+    PaperLogger.info("Qounters++ text sources after Hanna registration: %u.",
+                     static_cast<unsigned>(Qounters::Sources::texts.size()));
     Qounters::Events::RegisterToEvent(
         Qounters::Types::Sources::Text,
         HannaQounterSource,
