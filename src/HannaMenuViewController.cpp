@@ -43,11 +43,10 @@ void HannaChallenge::HannaMenuViewController::DidActivate(bool firstActivation) 
             if (!enabled) hanna::SetHudEnabled(false);
         });
     auto duel = BSML::Lite::CreateText(container,
-        "HANNA'S CHALLENGE\n\nYOU                         HANNA\nPLAYER                    >w<\n\nYOUR TARGET: 65%      HANNA: 65%",
-        TMPro::FontStyles::Bold, 4.0f, {0, 0}, {0, 0});
+        "HANNA'S CHALLENGE\n\nYOU                         HANNA\nPLAYER                    >w<\n\nYOUR TARGET: 65%      HANNA: 65%");
+    duel->set_fontSize(duel->get_fontSize() * 1.15f);
     duel->set_enableWordWrapping(true);
-    auto status = BSML::Lite::CreateText(container, BuildHannaMenuText(), TMPro::FontStyles::Normal,
-                                         3.2f, {0, 0}, {0, 0});
+    auto status = BSML::Lite::CreateText(container, BuildHannaMenuText());
     status->set_enableWordWrapping(true);
 }
 void HannaChallenge::HannaMenuViewController::DidActivate2(bool firstActivation, bool addedToHierarchy,
