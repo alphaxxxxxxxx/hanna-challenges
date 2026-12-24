@@ -1,5 +1,6 @@
 #include "hanna/Hud.hpp"
 #include "hanna/Challenge.hpp"
+#include "qppopt/shared/api.hpp"
 #include "bsml/shared/BSML/FloatingScreen/FloatingScreen.hpp"
 #include "bsml/shared/BSML-Lite.hpp"
 #include "HMUI/CurvedTextMeshPro.hpp"
@@ -85,6 +86,7 @@ void EnsureHud() {
 }
 
 void SetHudEnabled(bool enabled) {
+    if (Qounters::API::IsInstalled()) return;
     if (enabled) {
         EnsureHud();
         if (hudScreen.isAlive()) hudScreen->get_gameObject()->SetActive(true);
@@ -94,6 +96,7 @@ void SetHudEnabled(bool enabled) {
 }
 
 void UpdateHud() {
+    if (Qounters::API::IsInstalled()) return;
     EnsureHud();
     if (hudScreen.isAlive()) hudScreen->get_gameObject()->SetActive(true);
     if (playerText.isAlive()) playerText->set_text(BuildPlayerText());
@@ -101,6 +104,7 @@ void UpdateHud() {
 }
 
 void ShowHudResult(bool playerWon) {
+    if (Qounters::API::IsInstalled()) return;
     EnsureHud();
     if (!playerText.isAlive() || !hannaText.isAlive()) return;
 
