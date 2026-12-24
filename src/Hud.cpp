@@ -31,10 +31,11 @@ void EnsureHud() {
     if (hudScreen.isAlive() && titleText.isAlive() &&
         playerText.isAlive() && hannaText.isAlive()) return;
 
+    // Keep Hanna's scoreboard beside the playfield instead of covering the notes.
     hudScreen = BSML::FloatingScreen::CreateFloatingScreen(
-        UnityEngine::Vector2(42.0f, 20.0f),
+        UnityEngine::Vector2(20.0f, 12.0f),
         false,
-        UnityEngine::Vector3(0.0f, 1.65f, 2.5f),
+        UnityEngine::Vector3(-0.95f, 1.55f, 2.15f),
         UnityEngine::Quaternion::Euler(0.0f, 180.0f, 0.0f),
         0.0f,
         true
@@ -47,25 +48,25 @@ void EnsureHud() {
         hudScreen->get_transform(),
         "HANNA'S CHALLENGE",
         TMPro::FontStyles::Bold,
-        3.0f,
-        {0.05f, 0.76f},
-        {0.95f, 0.98f}
+        2.2f,
+        {0.0f, 4.2f},
+        {18.0f, 2.8f}
     );
     auto* player = BSML::Lite::CreateText(
         hudScreen->get_transform(),
         BuildPlayerText(),
         TMPro::FontStyles::Bold,
-        2.8f,
-        {0.04f, 0.08f},
-        {0.48f, 0.72f}
+        2.0f,
+        {-4.8f, -0.5f},
+        {8.5f, 7.0f}
     );
     auto* hanna = BSML::Lite::CreateText(
         hudScreen->get_transform(),
         BuildHannaText(),
         TMPro::FontStyles::Bold,
-        2.8f,
-        {0.52f, 0.08f},
-        {0.96f, 0.72f}
+        2.0f,
+        {4.8f, -0.5f},
+        {8.5f, 7.0f}
     );
 
     if (title) {
