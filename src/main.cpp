@@ -62,6 +62,7 @@ MAKE_HOOK_MATCH(Hanna_ScoreController_HandleNoteWasCut,
                 GlobalNamespace::NoteController* noteController,
                 ByRef<GlobalNamespace::NoteCutInfo> noteCutInfo) {
     Hanna_ScoreController_HandleNoteWasCut(self, noteController, noteCutInfo);
+    if (!hanna::GetState().duelEnabled) return;
     hanna::UpdateLiveAccuracy(static_cast<float>(self->get_modifiedScore()),
                               static_cast<float>(self->get_immediateMaxPossibleModifiedScore()));
     hanna::UpdateHud();
@@ -83,6 +84,7 @@ MAKE_HOOK_MATCH(Hanna_GameplayManager_HandleSongDidFinish,
                 void,
                 GlobalNamespace::StandardLevelGameplayManager* self) {
     Hanna_GameplayManager_HandleSongDidFinish(self);
+    if (!hanna::GetState().duelEnabled) return;
     const auto result = hanna::FinishSong(getConfig());
     hanna::ShowHudResult(result.playerWon);
     if (result.playerWon) {
