@@ -75,11 +75,10 @@ static void RegisterQountersIntegration() {
 
     const bool qountersInstalled = Qounters::API::IsInstalled();
     const bool qountersEnabled = qountersInstalled && Qounters::API::IsEnabled();
-    PaperLogger.info(std::string("Qounters++ check: installed=") +
-                     (qountersInstalled ? "true" : "false") +
-                     ", enabled=" + (qountersEnabled ? "true" : "false"));
-    PaperLogger.info(std::string("Qounters++ text sources before Hanna registration: ") +
-                     std::to_string(Qounters::Sources::texts.size()));
+    PaperLogger.info("Qounters++ check: installed={}, enabled={}",
+                     qountersInstalled, qountersEnabled);
+    PaperLogger.info("Qounters++ text sources before Hanna registration: {}",
+                     Qounters::Sources::texts.size());
 
     if (!qountersInstalled) {
         PaperLogger.info("Qounters++ not ready yet; will retry when Hanna's settings are opened.");
@@ -103,9 +102,8 @@ static void RegisterQountersIntegration() {
     );
 
     qountersIntegrationRegistered = true;
-    PaperLogger.info(std::string("Qounters++ integration registered. Text source count: ") +
-                     std::to_string(Qounters::Sources::texts.size()) +
-                     ". Add '" + HannaQounterSource + "' in Qounters++.");
+    PaperLogger.info("Qounters++ integration registered. Text source count: {}. Add '{}' in Qounters++.",
+                     Qounters::Sources::texts.size(), HannaQounterSource);
 }
 
 static void OnSettingsActivated(HMUI::ViewController* viewController,
